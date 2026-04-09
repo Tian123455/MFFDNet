@@ -2,7 +2,7 @@ import argparse
 import os
 import torch
 from train_helper_FFNet import Trainer
-from Networks import FFNet
+from Networks import MFFDNet
 import random
 import numpy as np
 import datetime
@@ -26,8 +26,8 @@ def set_seed(seed):
     torch.backends.cudnn.benchmark = False # True的话会自动寻找最适合当前配置的高效算法，来达到优化运行效率的问题。False保证实验结果可
 def parse_args():
     parser = argparse.ArgumentParser(description='Train')
-    parser.add_argument('--data-dir', default='/opt/FFS/data/jhu_crowd', help='data path')
-    parser.add_argument('--dataset', default='jhu', help='dataset name: qnrf, nwpu, sha, shb, ucf50, jhu, custom')
+    parser.add_argument('--data-dir', default='/opt/FFS/data/ShanghaiTech/part_A_final', help='data path')
+    parser.add_argument('--dataset', default='sha', help='dataset name: qnrf, nwpu, sha, shb, ucf50, jhu, custom')
     parser.add_argument('--arch', '-a', metavar='ARCH', default='FFNet',
                         choices=ARCH_NAMES,
                         help='model architecture: ' +
@@ -62,7 +62,7 @@ def parse_args():
                         help='sinkhorn iterations')
     parser.add_argument('--norm-cood', type=int, default=0, help='whether to norm cood when computing distance')
 
-    parser.add_argument('--run-name', default='FFNet-JHU', help='run name for wandb interface/logging')
+    parser.add_argument('--run-name', default='FFNet-SHA', help='run name for wandb interface/logging')
     parser.add_argument('--wandb', default=0, type=int, help='boolean to set wandb logging')
     parser.add_argument('--seed', default=21, type=int)
 
@@ -97,37 +97,7 @@ if __name__ == '__main__':
     trainer = Trainer(args)
     trainer.setup()
     trainer.train()
-    
-#    args = parse_args()
-#    
-#    total_mae, total_mse = 0,0
-#    time_str = datetime.datetime.now().strftime("%m%d-%H%M%S")    
-#    logger = log_utils.get_logger(f"./train-{time_str}.log")
-#    
-#    for fold in range(5):
-#    
-#        args.data_dir = f"/home/tian/下载/FFS/data/ucf50/train/part_{fold}/train_data"
-#        
-#        current_dir = os.path.join(args.data_dir, f'part_{fold+1}')
-#        gt_path = os.path.join(current_dir, 'ground_truth', f'{fold+1}_ann.mat')
-#        if not os.path.exists(gt_path):
-#            logger.error(f"Missing ground truth:{gt_path}")
-#            continue
-#          
-#        set_seed(args.seed + fold)
-#        os.environ['CUDA_VISIBLE_DEVICES'] = args.device.strip()
-#        trainer = Trainer(args)
-#        trainer.setup()
-#        mae, mse = trainer.train()
-#        
-#        logger.info(f"Fold {fold+1}: MAE={mae:.2f}, MSE={mse:.2f}	")
-#        total_mae += mae
-#        total_mse += mse
-#           
-#    avg_mae = total_mae / 5
-#    avg_mse = total_mse / 5
-#    logger.info(f"FINAL RESULT: Average MAE={avg_mae:.2f}, Average MSE={avg_mse:.2f}")
-#    
+       
     #UCF_cc_50交叉验证
 #    i = 1
 #    Mae = 0
